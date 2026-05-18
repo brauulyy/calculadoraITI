@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITI Grade Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #14141a;
+    --surface2: #1c1c25;
+    --surface3: #24242f;
+    --border: #2a2a38;
+    --border2: #363648;
+    --accent: #7f77dd;
+    --accent2: #5dcaa5;
+    --accent3: #f09595;
+    --text: #e8e8f0;
+    --text2: #9898b0;
+    --text3: #55556a;
+    --good: #63aa22;
+    --warn: #ef9f27;
+    --danger: #e24b4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .prompt-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+  }
+
+  header h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 680px;
+    margin: 0 auto 2.5rem;
+    background: var(--surface);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  .tab:last-child { border-right: none; }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .badge-purple { background: #534ab720; color: var(--accent); border: 1px solid #534ab740; }
+  .badge-teal { background: #1d9e7520; color: var(--accent2); border: 1px solid #1d9e7540; }
+  .badge-warn { background: #ef9f2720; color: var(--warn); border: 1px solid #ef9f2740; }
+
+  .card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+
+  label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+  input[type="number"].has-value { border-color: var(--border2); }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .result-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .result-value.good { color: var(--good); }
+  .result-value.warn { color: var(--warn); }
+  .result-value.danger { color: var(--danger); }
+  .result-value.neutral { color: var(--text); }
+  .result-value.accent { color: var(--accent); }
+
+  .total-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    margin-top: 12px;
+  }
+
+  .total-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .total-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  .info-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    line-height: 1.6;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .toggle-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .toggle-buttons {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .toggle-btn {
+    padding: 5px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .toggle-btn:hover:not(.active) { background: var(--surface3); color: var(--text); }
+
+  .custom-component {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 12px;
+  }
+
+  .component-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .component-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .remove-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--danger);
+    cursor: pointer;
+    padding: 2px 8px;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+
+  .remove-btn:hover { background: #e24b4a20; }
+
+  .add-btn {
+    width: 100%;
+    padding: 10px;
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: 8px;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: #7f77dd10; }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .pct-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  .pct-display.valid { color: var(--good); }
+  .pct-display.invalid { color: var(--danger); }
+
+  .inline-input-row {
+    display: grid;
+    grid-template-columns: 1fr 80px;
+    gap: 8px;
+    align-items: end;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="prompt-line">$ ITI_GRADE_CALCULATOR --v1.0 --mode=interactive</div>
+  <h1>Calculadora de <span>Calificaciones</span></h1>
+  <div class="subtitle">// Bienvenid@ · Ingeniería en Tecnologías de la Información</div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('sin-lab')">Sin Laboratorio</button>
+    <button class="tab" onclick="setTab('con-lab')">Con Laboratorio</button>
+    <button class="tab" onclick="setTab('custom')">Personalizar</button>
+  </div>
+
+  <!-- SIN LABORATORIO -->
+  <div class="panel active" id="panel-sin-lab">
+    <div class="card">
+      <div class="card-header">
+        <h3>Materia sin laboratorio</h3>
+        <span class="badge badge-purple">60% Parciales · 40% Final</span>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Base de calificación</span>
+        <div class="toggle-buttons">
+          <button class="toggle-btn active" onclick="setBase('sl','10')">Base 10</button>
+          <button class="toggle-btn" onclick="setBase('sl','100')">Porcentaje</button>
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-bottom: 1rem;">
+        <div>
+          <label>1er Parcial</label>
+          <input type="number" id="sl-p1" min="0" max="10" step="0.1" placeholder="–" oninput="calcSL()">
+        </div>
+        <div>
+          <label>2do Parcial</label>
+          <input type="number" id="sl-p2" min="0" max="10" step="0.1" placeholder="–" oninput="calcSL()">
+        </div>
+        <div>
+          <label>3er Parcial</label>
+          <input type="number" id="sl-p3" min="0" max="10" step="0.1" placeholder="–" oninput="calcSL()">
+        </div>
+      </div>
+
+      <div id="sl-results" style="display:none;">
+        <div class="result-card" id="sl-result-content"></div>
+        <div class="total-display">
+          <div>
+            <div class="total-label">Calificación actual</div>
+            <div class="total-label" id="sl-status" style="margin-top:2px;"></div>
+          </div>
+          <div class="total-number" id="sl-total">—</div>
+        </div>
+      </div>
+
+      <div class="info-note" style="margin-top: 12px;">
+        // Los 3 parciales representan el 60% de la calificación final. El examen final vale el 40% restante.
+        Promedio de parciales = (P1 + P2 + P3) / 3.
+      </div>
+    </div>
+  </div>
+
+  <!-- CON LABORATORIO -->
+  <div class="panel" id="panel-con-lab">
+    <div class="card">
+      <div class="card-header">
+        <h3>Materia con laboratorio</h3>
+        <span class="badge badge-teal">60% Parciales · 20% Examen · 20% Lab</span>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Base de calificación</span>
+        <div class="toggle-buttons">
+          <button class="toggle-btn active" onclick="setBase('cl','10')">Base 10</button>
+          <button class="toggle-btn" onclick="setBase('cl','100')">Porcentaje</button>
+        </div>
+      </div>
+
+      <div class="grid3" style="margin-bottom: 1rem;">
+        <div>
+          <label>1er Parcial</label>
+          <input type="number" id="cl-p1" min="0" max="10" step="0.1" placeholder="–" oninput="calcCL()">
+        </div>
+        <div>
+          <label>2do Parcial</label>
+          <input type="number" id="cl-p2" min="0" max="10" step="0.1" placeholder="–" oninput="calcCL()">
+        </div>
+        <div>
+          <label>3er Parcial</label>
+          <input type="number" id="cl-p3" min="0" max="10" step="0.1" placeholder="–" oninput="calcCL()">
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-bottom: 1rem;">
+        <div>
+          <label>Examen Final (opcional)</label>
+          <input type="number" id="cl-ef" min="0" max="10" step="0.1" placeholder="–" oninput="calcCL()">
+        </div>
+        <div>
+          <label>Calificación Lab (opcional)</label>
+          <input type="number" id="cl-lab" min="0" max="10" step="0.1" placeholder="–" oninput="calcCL()">
+        </div>
+      </div>
+
+      <div id="cl-results" style="display:none;">
+        <div class="result-card" id="cl-result-content"></div>
+        <div class="total-display">
+          <div>
+            <div class="total-label">Calificación actual</div>
+            <div class="total-label" id="cl-status" style="margin-top:2px;"></div>
+          </div>
+          <div class="total-number" id="cl-total">—</div>
+        </div>
+      </div>
+
+      <div class="info-note" style="margin-top: 12px;">
+        // Misma estructura que sin lab, pero el 40% final se divide: 20% examen final + 20% calificación de laboratorio.
+        Ambos componentes se evalúan por separado.
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONALIZAR -->
+  <div class="panel" id="panel-custom">
+    <div class="card">
+      <div class="card-header">
+        <h3>Configuración personalizada</h3>
+        <span class="badge badge-warn">Flexible</span>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Base de calificación</span>
+        <div class="toggle-buttons">
+          <button class="toggle-btn active" onclick="setBase('cu','10')">Base 10</button>
+          <button class="toggle-btn" onclick="setBase('cu','100')">Porcentaje</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <div class="section-title">// Parciales</div>
+        <div id="parciales-list"></div>
+        <button class="add-btn" onclick="addParcial()">+ Agregar parcial</button>
+        <div class="pct-display" id="parcial-pct-display">Parciales: 0%</div>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <div class="section-title">// Evaluación final</div>
+        <div id="final-components-list"></div>
+        <button class="add-btn" onclick="addFinalComponent()">+ Agregar componente del final</button>
+        <div class="pct-display" id="final-pct-display">Final: 0% · Total: 0%</div>
+      </div>
+
+      <div id="cu-results" style="display:none;">
+        <div class="result-card" id="cu-result-content"></div>
+        <div class="total-display">
+          <div>
+            <div class="total-label">Calificación estimada</div>
+            <div class="total-label" id="cu-status" style="margin-top:2px;"></div>
+          </div>
+          <div class="total-number" id="cu-total">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = {
+  sl: { base: 10 },
+  cl: { base: 10 },
+  cu: { base: 10, parciales: [], finalComponents: [] }
+};
+
+function setTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['sin-lab','con-lab','custom'][i] === tab);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+function setBase(mode, val) {
+  state[mode === 'sl' ? 'sl' : mode === 'cl' ? 'cl' : 'cu'].base = parseInt(val);
+  const panel = mode === 'sl' ? 'panel-sin-lab' : mode === 'cl' ? 'panel-con-lab' : 'panel-custom';
+  const btns = document.querySelectorAll('#' + panel + ' .toggle-btn');
+  btns[0].classList.toggle('active', val === '10');
+  btns[1].classList.toggle('active', val === '100');
+
+  const max = parseInt(val);
+  if (mode === 'sl') {
+    ['sl-p1','sl-p2','sl-p3'].forEach(id => { const el = document.getElementById(id); el.max = max; el.step = max === 100 ? 1 : 0.1; });
+    calcSL();
+  } else if (mode === 'cl') {
+    ['cl-p1','cl-p2','cl-p3','cl-ef','cl-lab'].forEach(id => { const el = document.getElementById(id); el.max = max; el.step = max === 100 ? 1 : 0.1; });
+    calcCL();
+  } else {
+    document.querySelectorAll('.parcial-input, .final-input').forEach(el => {
+      el.max = max; el.step = max === 100 ? 1 : 0.1;
+    });
+    calcCU();
+  }
+}
+
+function getVal(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? null : v;
+}
+
+function colorClass(val, base, threshold = null) {
+  const t = threshold || (base === 10 ? 6 : 60);
+  if (val === null) return 'neutral';
+  return val >= t ? 'good' : val >= t * 0.8 ? 'warn' : 'danger';
+}
+
+function fmt(val, base) {
+  if (val === null) return '–';
+  return base === 10 ? val.toFixed(2) : val.toFixed(1) + '%';
+}
+
+function calcSL() {
+  const base = state.sl.base;
+  const p1 = getVal('sl-p1'), p2 = getVal('sl-p2'), p3 = getVal('sl-p3');
+  const inputs = [p1, p2, p3].filter(v => v !== null);
+  if (inputs.length === 0) { document.getElementById('sl-results').style.display = 'none'; return; }
+
+  document.getElementById('sl-results').style.display = 'block';
+
+  const parcAvg = inputs.reduce((a, b) => a + b, 0) / inputs.length;
+  const parcWeight = 0.6;
+  const finalWeight = 0.4;
+  const parcContrib = parcAvg * parcWeight;
+  const minPass = base === 10 ? 6 : 60;
+  const maxGrade = base;
+
+  let html = '';
+
+  if (inputs.length < 3) {
+    const known = inputs.reduce((a, b) => a + b, 0);
+    const missing = 3 - inputs.length;
+    const needed_in_finals_if_max = (minPass - (((known + missing * maxGrade) / 3) * parcWeight)) / finalWeight;
+    const needed_avg_parcials_for_clean = (minPass - maxGrade * finalWeight) / parcWeight * 3 - known;
+
+    html += row('Parciales ingresados', inputs.length + ' / 3', 'neutral');
+    html += row('Promedio actual', fmt(parcAvg, base), colorClass(parcAvg, base));
+
+    const avgIfMaxRemaining = (known + missing * maxGrade) / 3;
+    html += row('Promedio si sacas máximo en restantes', fmt(avgIfMaxRemaining, base), colorClass(avgIfMaxRemaining, base));
+    html += row('Contribución parciales (60%) con ese máximo', fmt(avgIfMaxRemaining * parcWeight, base), 'neutral');
+
+    const neededFinal = Math.max(0, (minPass - avgIfMaxRemaining * parcWeight) / finalWeight);
+    if (neededFinal <= maxGrade) {
+      html += row('Mínimo en final (escenario óptimo)', fmt(neededFinal, base), colorClass(neededFinal, base, minPass * 0.5));
+    } else {
+      html += row('⚠ Con máximo en restantes + final, es posible pasar', '—', 'danger');
+    }
+
+    for (let fill = 0; fill < missing; fill++) {
+      const fillVal = fill === 0 ? base * 0.7 : base * 0.8;
+      const avg = (known + missing * fillVal) / 3;
+      const contrib = avg * parcWeight;
+      const nf = Math.max(0, (minPass - contrib) / finalWeight);
+      if (nf <= maxGrade) {
+        html += row(`Si sacas ${fmt(fillVal, base)} en restantes → necesitas en final`, fmt(nf, base), colorClass(nf, base, minPass * 0.5));
+      }
+    }
+  } else {
+    const avg = (p1 + p2 + p3) / 3;
+    const contrib = avg * parcWeight;
+    const neededFinal = Math.max(0, (minPass - contrib) / finalWeight);
+    const projMax = contrib + maxGrade * finalWeight;
+
+    html += row('Promedio parciales', fmt(avg, base), colorClass(avg, base));
+    html += row('Contribución (60%)', fmt(contrib, base), 'neutral');
+    html += row('Necesitas en final (para pasar)', fmt(neededFinal, base), colorClass(neededFinal, base, minPass * 0.5));
+    html += row('Calificación máxima posible', fmt(projMax, base), colorClass(projMax, base));
+
+    const totalEl = document.getElementById('sl-total');
+    const statusEl = document.getElementById('sl-status');
+    totalEl.textContent = fmt(contrib, base) + ' / ' + fmt(maxGrade * parcWeight, base);
+    totalEl.className = 'total-number ' + colorClass(avg, base);
+    statusEl.textContent = '// solo parciales hasta ahora';
+    statusEl.style.color = 'var(--text3)';
+  }
+
+  document.getElementById('sl-result-content').innerHTML = html;
+}
+
+function calcCL() {
+  const base = state.cl.base;
+  const p1 = getVal('cl-p1'), p2 = getVal('cl-p2'), p3 = getVal('cl-p3');
+  const ef = getVal('cl-ef'), lab = getVal('cl-lab');
+  const inputs = [p1, p2, p3].filter(v => v !== null);
+  if (inputs.length === 0) { document.getElementById('cl-results').style.display = 'none'; return; }
+
+  document.getElementById('cl-results').style.display = 'block';
+
+  const maxGrade = base;
+  const minPass = base === 10 ? 6 : 60;
+  const parcAvg = inputs.reduce((a, b) => a + b, 0) / inputs.length;
+  const parcContrib = (inputs.length === 3 ? parcAvg : parcAvg) * 0.6;
+  const efContrib = ef !== null ? ef * 0.2 : null;
+  const labContrib = lab !== null ? lab * 0.2 : null;
+
+  let html = '';
+
+  if (inputs.length < 3) {
+    html += row('Parciales ingresados', inputs.length + ' / 3', 'neutral');
+    html += row('Promedio actual', fmt(parcAvg, base), colorClass(parcAvg, base));
+    const missing = 3 - inputs.length;
+    const known = inputs.reduce((a, b) => a + b, 0);
+    const bestAvg = (known + missing * maxGrade) / 3;
+    const bestParc = bestAvg * 0.6;
+    html += row('Contribución parciales (60%) si sacas máximo', fmt(bestParc, base), 'neutral');
+    const needEF = Math.max(0, (minPass - bestParc - maxGrade * 0.2) / 0.2);
+    const needLab = Math.max(0, (minPass - bestParc - maxGrade * 0.2) / 0.2);
+    html += row('Mínimo examen final (escenario óptimo)', fmt(Math.min(needEF, maxGrade), base), 'warn');
+    html += row('Mínimo lab (escenario óptimo)', fmt(Math.min(needLab, maxGrade), base), 'warn');
+  } else {
+    const avg = (p1 + p2 + p3) / 3;
+    const contrib60 = avg * 0.6;
+    html += row('Promedio parciales', fmt(avg, base), colorClass(avg, base));
+    html += row('Contribución parciales (60%)', fmt(contrib60, base), 'neutral');
+
+    if (ef !== null) html += row('Contribución examen final (20%)', fmt(ef * 0.2, base), 'neutral');
+    else {
+      const needed = Math.max(0, (minPass - contrib60 - (labContrib || 0)) / 0.2);
+      html += row('Necesitas en examen final', fmt(Math.min(needed, maxGrade), base), colorClass(needed, base, minPass * 0.5));
+    }
+
+    if (lab !== null) html += row('Contribución laboratorio (20%)', fmt(lab * 0.2, base), 'neutral');
+    else {
+      const needed = Math.max(0, (minPass - contrib60 - (efContrib || 0)) / 0.2);
+      html += row('Necesitas en laboratorio', fmt(Math.min(needed, maxGrade), base), colorClass(needed, base, minPass * 0.5));
+    }
+
+    const total = contrib60 + (efContrib || 0) + (labContrib || 0);
+    const totalEl = document.getElementById('cl-total');
+    totalEl.textContent = fmt(total, base);
+    totalEl.className = 'total-number ' + colorClass(total, base);
+    document.getElementById('cl-status').textContent = '// calificación acumulada';
+    document.getElementById('cl-status').style.color = 'var(--text3)';
+  }
+
+  document.getElementById('cl-result-content').innerHTML = html;
+}
+
+function row(label, value, cls) {
+  return `<div class="result-row">
+    <span class="result-label">${label}</span>
+    <span class="result-value ${cls}">${value}</span>
+  </div>`;
+}
+
+// CUSTOM
+let parcialCount = 0, finalCount = 0;
+
+function addParcial() {
+  parcialCount++;
+  const id = 'parc-' + parcialCount;
+  const pctId = 'parc-pct-' + parcialCount;
+  const gradeId = 'parc-grade-' + parcialCount;
+  const div = document.createElement('div');
+  div.className = 'custom-component';
+  div.id = 'parc-block-' + parcialCount;
+  div.innerHTML = `
+    <div class="component-header">
+      <span class="component-title">Parcial #${parcialCount}</span>
+      <button class="remove-btn" onclick="removeParcial(${parcialCount})">✕ Quitar</button>
+    </div>
+    <div class="inline-input-row">
+      <div>
+        <label>Nombre</label>
+        <input type="text" id="parc-name-${parcialCount}" value="Parcial ${parcialCount}" oninput="calcCU()">
+      </div>
+      <div>
+        <label>% Peso</label>
+        <input type="number" class="pct-input parcial-pct" id="${pctId}" min="0" max="100" step="1" placeholder="20" oninput="calcCU()">
+      </div>
+    </div>
+    <div style="margin-top: 10px;">
+      <label>Calificación (opcional)</label>
+      <input type="number" class="parcial-input" id="${gradeId}" min="0" max="10" step="0.1" placeholder="–" oninput="calcCU()">
+    </div>
+  `;
+  document.getElementById('parciales-list').appendChild(div);
+  state.cu.parciales.push(parcialCount);
+  calcCU();
+}
+
+function removeParcial(id) {
+  const el = document.getElementById('parc-block-' + id);
+  if (el) el.remove();
+  state.cu.parciales = state.cu.parciales.filter(x => x !== id);
+  calcCU();
+}
+
+function addFinalComponent() {
+  finalCount++;
+  const id = finalCount;
+  const div = document.createElement('div');
+  div.className = 'custom-component';
+  div.id = 'final-block-' + id;
+  div.innerHTML = `
+    <div class="component-header">
+      <span class="component-title">Componente final #${id}</span>
+      <button class="remove-btn" onclick="removeFinal(${id})">✕ Quitar</button>
+    </div>
+    <div class="inline-input-row">
+      <div>
+        <label>Nombre (ej: examen, laboratorio, portafolio)</label>
+        <input type="text" id="final-name-${id}" value="Componente ${id}" oninput="calcCU()">
+      </div>
+      <div>
+        <label>% Peso</label>
+        <input type="number" class="pct-input final-pct" id="final-pct-${id}" min="0" max="100" step="1" placeholder="20" oninput="calcCU()">
+      </div>
+    </div>
+    <div style="margin-top: 10px;">
+      <label>Calificación (opcional)</label>
+      <input type="number" class="final-input" id="final-grade-${id}" min="0" max="10" step="0.1" placeholder="–" oninput="calcCU()">
+    </div>
+  `;
+  document.getElementById('final-components-list').appendChild(div);
+  state.cu.finalComponents.push(id);
+  calcCU();
+}
+
+function removeFinal(id) {
+  const el = document.getElementById('final-block-' + id);
+  if (el) el.remove();
+  state.cu.finalComponents = state.cu.finalComponents.filter(x => x !== id);
+  calcCU();
+}
+
+function calcCU() {
+  const base = state.cu.base;
+  const maxGrade = base;
+  const minPass = base === 10 ? 6 : 60;
+
+  let totalPct = 0, parcialPct = 0, finalPct = 0;
+  let earnedPoints = 0, definedPct = 0;
+  let allDefined = true;
+  let hasAny = false;
+
+  const parcialRows = [];
+  state.cu.parciales.forEach(pid => {
+    const pctEl = document.getElementById('parc-pct-' + pid);
+    const gradeEl = document.getElementById('parc-grade-' + pid);
+    const nameEl = document.getElementById('parc-name-' + pid);
+    if (!pctEl) return;
+    const pct = parseFloat(pctEl.value);
+    const grade = parseFloat(gradeEl.value);
+    const name = nameEl ? nameEl.value : 'Parcial';
+    if (!isNaN(pct)) { parcialPct += pct; totalPct += pct; }
+    if (!isNaN(pct) && !isNaN(grade)) {
+      earnedPoints += grade * (pct / 100) * maxGrade;
+      definedPct += pct;
+      hasAny = true;
+      parcialRows.push({ name, grade, pct });
+    } else {
+      allDefined = false;
+    }
+  });
+
+  const finalRows = [];
+  state.cu.finalComponents.forEach(fid => {
+    const pctEl = document.getElementById('final-pct-' + fid);
+    const gradeEl = document.getElementById('final-grade-' + fid);
+    const nameEl = document.getElementById('final-name-' + fid);
+    if (!pctEl) return;
+    const pct = parseFloat(pctEl.value);
+    const grade = parseFloat(gradeEl.value);
+    const name = nameEl ? nameEl.value : 'Componente';
+    if (!isNaN(pct)) { finalPct += pct; totalPct += pct; }
+    if (!isNaN(pct) && !isNaN(grade)) {
+      earnedPoints += grade * (pct / 100) * maxGrade;
+      definedPct += pct;
+      hasAny = true;
+      finalRows.push({ name, grade, pct });
+    } else {
+      allDefined = false;
+    }
+  });
+
+  const pdisp = document.getElementById('parcial-pct-display');
+  const fdisp = document.getElementById('final-pct-display');
+  pdisp.textContent = `Parciales: ${parcialPct.toFixed(0)}%`;
+  fdisp.textContent = `Final: ${finalPct.toFixed(0)}% · Total: ${totalPct.toFixed(0)}%`;
+  pdisp.className = 'pct-display' + (Math.abs(parcialPct - (totalPct > 0 ? parcialPct : 0)) < 0.1 ? '' : '');
+  fdisp.className = 'pct-display' + (Math.abs(totalPct - 100) < 0.5 ? ' valid' : totalPct > 100 ? ' invalid' : '');
+
+  if (!hasAny || state.cu.parciales.length + state.cu.finalComponents.length === 0) {
+    document.getElementById('cu-results').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('cu-results').style.display = 'block';
+
+  let html = '';
+  parcialRows.forEach(r => {
+    html += row(`${r.name} (${r.pct}%)`, fmt(r.grade, base), colorClass(r.grade, base));
+  });
+  finalRows.forEach(r => {
+    html += row(`${r.name} (${r.pct}%)`, fmt(r.grade, base), colorClass(r.grade, base));
+  });
+
+  if (definedPct > 0) {
+    const current = earnedPoints / maxGrade;
+    html += row('Contribución actual', fmt(current, base), colorClass(current, base));
+  }
+
+  const undefinedPct = 100 - definedPct;
+  if (undefinedPct > 0 && totalPct <= 100) {
+    const needed = (minPass - earnedPoints / maxGrade) / (undefinedPct / 100);
+    if (needed <= maxGrade && needed >= 0) {
+      html += row(`Promedio necesario en lo restante (${undefinedPct.toFixed(0)}%)`, fmt(needed, base), colorClass(needed, base, minPass * 0.5));
+    } else if (needed < 0) {
+      html += row('¡Ya puedes pasar aunque no entregues el resto!', '✓', 'good');
+    } else {
+      html += row('Ya no es posible pasar con la configuración actual', '✕', 'danger');
+    }
+  }
+
+  const projectedMax = earnedPoints / maxGrade + (maxGrade * undefinedPct / 100);
+  html += row('Calificación máxima posible', fmt(projectedMax, base), colorClass(projectedMax, base));
+
+  document.getElementById('cu-result-content').innerHTML = html;
+
+  const total = earnedPoints / maxGrade;
+  const totalEl = document.getElementById('cu-total');
+  totalEl.textContent = fmt(total, base);
+  totalEl.className = 'total-number ' + colorClass(total, base);
+  document.getElementById('cu-status').textContent = `// ${definedPct.toFixed(0)}% del total evaluado`;
+  document.getElementById('cu-status').style.color = 'var(--text3)';
+}
+
+addParcial(); addParcial(); addParcial();
+addFinalComponent();
+</script>
+</body>
+</html>
